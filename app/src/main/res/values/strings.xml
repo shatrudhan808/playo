@@ -1,0 +1,186 @@
+<resources>
+    <string name="app_name">Playo</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_videos">Videos</string>
+    <string name="nav_music">Music</string>
+    <string name="nav_folders">Folders</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Onboarding & Permissions -->
+    <string name="onboarding_title_welcome">Your Media, Elevated</string>
+    <string name="onboarding_subtitle_welcome">Play local music and videos smoothly — fast, clean, and ready offline.</string>
+    <string name="onboarding_title_permissions">Unlock Your Device Library</string>
+    <string name="onboarding_subtitle_permissions">Grant audio and video library access to automatically organize songs, albums, artists, and folders.</string>
+    <string name="onboarding_cta_grant">Allow Media Access</string>
+    <string name="onboarding_cta_pick_files">Pick a File to Play</string>
+    <string name="onboarding_cta_skip">Continue to Playo</string>
+    <string name="permission_denied_title">Media Access Needed</string>
+    <string name="permission_denied_message">Playo needs permission to find your local audio and video files, or you can pick individual files directly.</string>
+    <string name="permission_open_settings">Open Settings</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Playo Studio</string>
+    <string name="home_continue_watching">Continue Watching</string>
+    <string name="home_recently_added">Recently Added</string>
+    <string name="home_recent_tracks">Recent Music</string>
+    <string name="home_videos_by_app">Videos by App</string>
+    <string name="home_quick_collections">Collections</string>
+    <string name="home_favorites">Favorites</string>
+    <string name="home_playlists">Playlists</string>
+    <string name="home_history">History</string>
+    <string name="home_rescan">Scan Library</string>
+
+    <!-- Videos -->
+    <string name="videos_title">Videos</string>
+    <string name="videos_all">All Videos</string>
+    <string name="videos_recent">Recent</string>
+    <string name="videos_hd">HD &amp; 4K</string>
+    <string name="videos_pick_saf">Open Video File</string>
+    <string name="videos_view_grid">Grid view</string>
+    <string name="videos_view_list">List view</string>
+
+    <!-- Music -->
+    <string name="music_title">Music</string>
+    <string name="music_tab_songs">Songs</string>
+    <string name="music_tab_albums">Albums</string>
+    <string name="music_tab_artists">Artists</string>
+    <string name="music_tab_playlists">Playlists</string>
+    <string name="music_tab_favorites">Favorites</string>
+    <string name="music_shuffle_all">Shuffle All</string>
+
+    <!-- Folders -->
+    <string name="folders_title">Folders</string>
+    <string name="folders_pick_folder">Browse SAF Folder</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_library">Library &amp; Scanning</string>
+    <string name="settings_auto_scan">Auto-scan on launch</string>
+    <string name="settings_auto_scan_desc">Automatically index new audio and video files</string>
+    <string name="settings_min_audio_duration">Hide short audio clips (&lt; 10s)</string>
+    <string name="settings_min_audio_duration_desc">Filter out system notifications and sound effects</string>
+    <string name="settings_rescan_now">Scan Media Library Now</string>
+    <string name="settings_section_playback">Playback Engine</string>
+    <string name="settings_resume_video">Resume video position</string>
+    <string name="settings_resume_video_desc">Remember where you left off in videos</string>
+    <string name="settings_default_speed">Default playback speed</string>
+    <string name="settings_section_permissions">Permissions &amp; Access</string>
+    <string name="settings_storage_permission">Media Library Access</string>
+    <string name="settings_about">About Playo</string>
+    <string name="settings_privacy_data_title">Privacy &amp; Data</string>
+    <string name="settings_privacy_data_subtitle">On-device storage, optional cloud sync &amp; deletion</string>
+    <string name="settings_clear_history">Clear playback history</string>
+
+    <!-- Search & Actions -->
+    <string name="search_hint">Search songs, videos, albums, folders…</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_play_next">Play Next</string>
+    <string name="action_add_queue">Add to Queue</string>
+    <string name="action_add_playlist">Add to Playlist</string>
+    <string name="action_favorite">Favorite</string>
+    <string name="action_unfavorite">Remove Favorite</string>
+    <string name="action_media_info">Media Info</string>
+    <string name="action_share">Share</string>
+    <string name="share_app_title">Share Playo App</string>
+    <string name="share_app_subtitle">Send APK file or invite link to friends</string>
+    <string name="share_app_sheet_title">Share Playo with Others</string>
+    <string name="share_app_apk_option">Send App File (APK)</string>
+    <string name="share_app_apk_desc">Share installer directly via Quick Share, Bluetooth, or messaging apps</string>
+    <string name="share_app_link_option">Share Invite Link</string>
+    <string name="share_app_link_desc">Send Playo details and download link in any chat</string>
+    <string name="share_app_copy_option">Copy Invite Message</string>
+    <string name="share_app_copied_message">Invite message copied to clipboard</string>
+    <string name="share_app_chooser_title">Share Playo</string>
+    <string name="share_app_apk_chooser_title">Send Playo APK</string>
+    <string name="share_app_apk_unavailable">Unable to access the app installer on this device. Try sharing the invite link instead.</string>
+    <string name="share_app_no_receiver">No sharing app available on this device</string>
+    <string name="action_move_to_recycle_bin">Move to Recycle Bin</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_delete_permanently">Delete Permanently</string>
+    <string name="action_restore">Restore</string>
+    <string name="recycle_bin_title">Recycle Bin</string>
+    <string name="recycle_bin_empty">Empty Recycle Bin</string>
+    <string name="action_create_playlist">Create Playlist</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_back">Navigate back</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_search">Search</string>
+
+    <!-- Empty & Error states -->
+    <string name="empty_library_title">No Media Found Yet</string>
+    <string name="empty_library_message">Add audio or video files to your device, scan again, or open files directly from storage.</string>
+    <string name="empty_search_title">No Matching Media</string>
+    <string name="empty_search_message">Try a different title, artist, album, or folder name.</string>
+    <string name="error_generic_title">Unable to Load Media</string>
+    <string name="error_generic_message">Something interrupted library scanning. Please try again.</string>
+
+    <!-- Player -->
+    <string name="player_now_playing">Now Playing</string>
+    <string name="player_up_next">Up Next</string>
+    <string name="player_unknown_artist">Unknown Artist</string>
+    <string name="player_unknown_album">Unknown Album</string>
+    <string name="player_lyrics">Lyrics</string>
+    <string name="player_equalizer">Equalizer</string>
+    <string name="player_sleep_timer">Sleep Timer</string>
+    <string name="player_bookmarks">Bookmarks</string>
+    <string name="player_profiles">Profiles</string>
+    <string name="player_pip">Picture-in-Picture</string>
+    <string name="player_screenshot">Screenshot</string>
+    <string name="player_audio_only">Audio Only</string>
+    <string name="player_clear_queue">Clear Queue</string>
+    <string name="player_clear_queue_confirm">Remove all items from the active playback queue?</string>
+    <string name="settings_hidden_folders">Hidden folders</string>
+    <string name="widget_description">Play, pause, or skip tracks directly from your home screen</string>
+    <string name="notification_channel_playback">Media Playback</string>
+
+    <!-- Phase 3 Screens -->
+    <string name="equalizer_title">Equalizer &amp; DSP</string>
+    <string name="equalizer_save_preset">Save Preset</string>
+    <string name="equalizer_reset">Reset Defaults</string>
+    <string name="lyrics_title">Lyrics</string>
+    <string name="lyrics_import">Import .lrc / .txt</string>
+    <string name="lyrics_paste">Paste / Edit Lyrics</string>
+    <string name="lyrics_resume_sync">Resume Sync</string>
+    <string name="profiles_title">Playback Profiles</string>
+    <string name="profiles_create">Create Profile</string>
+    <string name="music_tab_genres">Genres</string>
+    <string name="music_tab_smart">Smart Mix</string>
+    <string name="bookmarks_title">Timeline Bookmarks</string>
+    <string name="bookmarks_add">Add Bookmark</string>
+
+    <!-- Phase 4 Screens -->
+    <string name="ai_assistant_title">AI Assistant</string>
+    <string name="vault_title">Private Vault</string>
+    <string name="watch_learn_title">Watch &amp; Learn</string>
+    <string name="smart_discovery_title">Smart Discovery</string>
+    <string name="personalization_title">Personalization</string>
+
+    <!-- Phase 5 Connectivity & Ecosystem -->
+    <string name="connected_devices_title">Connected Devices</string>
+    <string name="connectivity_dashboard_title">Connected Devices</string>
+    <string name="cast_picker_title">Cast to Device</string>
+    <string name="cast_session_title">Cast Session</string>
+    <string name="dlna_browser_title">DLNA Renderers</string>
+    <string name="dlna_player_title">DLNA Remote</string>
+    <string name="dlna_remote_title">DLNA Remote</string>
+    <string name="nas_add_title">Add NAS / SMB Server</string>
+    <string name="add_nas_title">Add NAS / SMB Server</string>
+    <string name="nas_details_title">NAS Server</string>
+    <string name="smb_browser_title">SMB Browser</string>
+    <string name="network_player_title">Network Player</string>
+    <string name="network_add_stream_title">Add Network Stream</string>
+    <string name="add_stream_title">Add Network Stream</string>
+    <string name="network_history_title">Stream History</string>
+    <string name="stream_history_title">Stream History</string>
+    <string name="android_auto_title">Android Auto</string>
+    <string name="android_auto_settings_title">Android Auto</string>
+    <string name="continuity_title">Cross-Device Continuity</string>
+    <string name="continuity_dashboard_title">Cross-Device Continuity</string>
+    <string name="authorized_devices_title">Authorized Devices</string>
+    <string name="sync_settings_title">Sync Settings</string>
+    <string name="sync_conflicts_title">Sync Conflicts</string>
+    <string name="diagnostics_title">Connection Diagnostics</string>
+</resources>

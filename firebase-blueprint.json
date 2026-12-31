@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "ContinuityDevice": {
+      "title": "ContinuityDevice",
+      "description": "Authorized per-install Playvo client device registered for cross-device continuity.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "deviceName": { "type": "string", "description": "User-editable device name." },
+        "platform": { "type": "string", "enum": ["ANDROID"] },
+        "appVersion": { "type": "string" },
+        "capabilities": { "type": "array", "description": "Supported connectivity capabilities (max 10)." },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVOKED"] },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "deviceName", "platform", "appVersion", "capabilities", "status", "lastSeenAt", "createdAt", "updatedAt"]
+    },
+    "PlaybackSyncRecord": {
+      "title": "PlaybackSyncRecord",
+      "description": "Metadata-fingerprinted cross-device playback position and resume progress (excludes Private Vault items).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mediaFingerprint": { "type": "string" },
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "album": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["AUDIO", "VIDEO"] },
+        "durationMs": { "type": "integer" },
+        "positionMs": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "sourceDeviceId": { "type": "string" },
+        "sourceDeviceName": { "type": "string" },
+        "syncVersion": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "mediaFingerprint", "title", "artist", "album", "mediaType", "durationMs", "positionMs", "completed", "sourceDeviceId", "sourceDeviceName", "syncVersion", "createdAt", "updatedAt"]
+    },
+    "SharedPlaylist": {
+      "title": "SharedPlaylist",
+      "description": "Opt-in synced playlist definition referencing metadata fingerprints.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "itemFingerprints": { "type": "array", "description": "Bounded list of up to 50 media fingerprints." },
+        "sourceDeviceId": { "type": "string" },
+        "syncVersion": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "description", "itemFingerprints", "sourceDeviceId", "syncVersion", "createdAt", "updatedAt"]
+    },
+    "SharedBookmark": {
+      "title": "SharedBookmark",
+      "description": "Opt-in synced timeline bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mediaFingerprint": { "type": "string" },
+        "mediaTitle": { "type": "string" },
+        "timestampMs": { "type": "integer" },
+        "title": { "type": "string" },
+        "notes": { "type": "string" },
+        "sourceDeviceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "mediaFingerprint", "mediaTitle", "timestampMs", "title", "notes", "sourceDeviceId", "createdAt", "updatedAt"]
+    },
+    "SharedLearningNote": {
+      "title": "SharedLearningNote",
+      "description": "Opt-in synced Watch & Learn timestamped study note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mediaFingerprint": { "type": "string" },
+        "mediaTitle": { "type": "string" },
+        "timestampMs": { "type": "integer" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "tags": { "type": "array", "description": "Up to 10 tags." },
+        "sourceDeviceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "mediaFingerprint", "mediaTitle", "timestampMs", "title", "content", "tags", "sourceDeviceId", "createdAt", "updatedAt"]
+    },
+    "SyncConflictRecord": {
+      "title": "SyncConflictRecord",
+      "description": "Detected divergence between local and cloud continuity state awaiting user resolution.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "entityType": { "type": "string", "enum": ["PLAYBACK", "PLAYLIST", "BOOKMARK", "NOTE"] },
+        "entityKey": { "type": "string" },
+        "mediaTitle": { "type": "string" },
+        "localSummary": { "type": "string" },
+        "remoteSummary": { "type": "string" },
+        "localPositionMs": { "type": "integer" },
+        "remotePositionMs": { "type": "integer" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED_LOCAL", "RESOLVED_REMOTE", "MERGED"] },
+        "sourceDeviceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "entityType", "entityKey", "mediaTitle", "localSummary", "remoteSummary", "localPositionMs", "remotePositionMs", "status", "sourceDeviceId", "createdAt", "updatedAt"]
+    },
+    "ContinuityPreferences": {
+      "title": "ContinuityPreferences",
+      "description": "Per-user opt-in cloud sync category toggles and conflict policy.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "syncPositions": { "type": "boolean" },
+        "syncPlaylists": { "type": "boolean" },
+        "syncBookmarks": { "type": "boolean" },
+        "syncNotes": { "type": "boolean" },
+        "syncPreferences": { "type": "boolean" },
+        "conflictPolicy": { "type": "string", "enum": ["ASK_USER", "KEEP_LATEST", "PREFER_LOCAL", "PREFER_CLOUD"] },
+        "wifiOnly": { "type": "boolean" },
+        "preferredAudioLang": { "type": "string" },
+        "preferredSubtitleLang": { "type": "string" },
+        "defaultPlaybackSpeed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "syncPositions", "syncPlaylists", "syncBookmarks", "syncNotes", "syncPreferences", "conflictPolicy", "wifiOnly", "preferredAudioLang", "preferredSubtitleLang", "defaultPlaybackSpeed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/ContinuityDevice" },
+      "description": "Registered authorized Playvo client devices owned by userId."
+    },
+    "/users/{userId}/playbackSync/{mediaFingerprint}": {
+      "schema": { "$ref": "#/entities/PlaybackSyncRecord" },
+      "description": "Metadata-matched playback resume checkpoints owned by userId."
+    },
+    "/users/{userId}/sharedPlaylists/{playlistId}": {
+      "schema": { "$ref": "#/entities/SharedPlaylist" },
+      "description": "Opt-in synced playlists owned by userId."
+    },
+    "/users/{userId}/sharedBookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/SharedBookmark" },
+      "description": "Opt-in synced bookmarks owned by userId."
+    },
+    "/users/{userId}/sharedNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/SharedLearningNote" },
+      "description": "Opt-in synced Watch & Learn notes owned by userId."
+    },
+    "/users/{userId}/syncConflicts/{conflictId}": {
+      "schema": { "$ref": "#/entities/SyncConflictRecord" },
+      "description": "Sync conflicts awaiting manual resolution by userId."
+    },
+    "/users/{userId}/continuityPrefs/{prefDocId}": {
+      "schema": { "$ref": "#/entities/ContinuityPreferences" },
+      "description": "User opt-in sync category settings and synced playback preferences."
+    }
+  }
+}

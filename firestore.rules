@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidServerTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isExactServerTimestamp(ts) {
+      return ts is timestamp && ts == request.time;
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 ||
+               (listVal[0] is string &&
+                listVal[0].size() <= 128 &&
+                listVal[listVal.size() - 1] is string &&
+                listVal[listVal.size() - 1].size() <= 128));
+    }
+
+    function isValidDevice(data, userId) {
+      return isBoundedString(data.userId, 1, 128) &&
+             data.userId == userId &&
+             isBoundedString(data.deviceName, 1, 64) &&
+             data.platform == 'ANDROID' &&
+             isBoundedString(data.appVersion, 1, 32) &&
+             isValidStringList(data.capabilities, 10) &&
+             (data.status == 'ACTIVE' || data.status == 'REVOKED') &&
+             isValidServerTimestamp(data.lastSeenAt) &&
+             isValidServerTimestamp(data.createdAt) &&
+             isValidServerTimestamp(data.updatedAt);
+    }
+
+    function isValidPlaybackSync(data, userId, mediaFingerprint) {
+      return isBoundedString(data.userId, 1, 128) &&
+             data.userId == userId &&
+             isBoundedString(data.mediaFingerprint, 8, 128) &&
+             data.mediaFingerprint == mediaFingerprint &&
+             isBoundedString(data.title, 1, 200) &&
+             isBoundedString(data.artist, 0, 120) &&
+             isBoundedString(data.album, 0, 120) &&
+             (data.mediaType == 'AUDIO' || data.mediaType == 'VIDEO') &&
+             data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+             data.positionMs is int && data.positionMs >= 0 && data.positionMs <= 86400000 &&
+             data.completed is bool &&
+             isValidId(data.sourceDeviceId) &&
+             isBoundedString(data.sourceDeviceName, 1, 64) &&
+             data.syncVersion is int && data.syncVersion >= 1 && data.syncVersion <= 1000000 &&
+             isValidServerTimestamp(data.createdAt) &&
+             isValidServerTimestamp(data.updatedAt);
+    }
+
+    function isValidSharedPlaylist(data, userId) {
+      return isBoundedString(data.userId, 1, 128) &&
+             data.userId == userId &&
+             isBoundedString(data.name, 1, 100) &&
+             isBoundedString(data.description, 0, 300) &&
+             isValidStringList(data.itemFingerprints, 50) &&
+             isValidId(data.sourceDeviceId) &&
+             data.syncVersion is int && data.syncVersion >= 1 && data.syncVersion <= 1000000 &&
+             isValidServerTimestamp(data.createdAt) &&
+             isValidServerTimestamp(data.updatedAt);
+    }
+
+    function isValidSharedBookmark(data, userId) {
+      return isBoundedString(data.userId, 1, 128) &&
+             data.userId == userId &&
+             isBoundedString(data.mediaFingerprint, 8, 128) &&
+             isBoundedString(data.mediaTitle, 1, 200) &&
+             data.timestampMs is int && data.timestampMs >= 0 && data.timestampMs <= 86400000 &&
+             isBoundedString(data.title, 1, 120) &&
+             isBoundedString(data.notes, 0, 500) &&
+             isValidId(data.sourceDeviceId) &&
+             isValidServerTimestamp(data.createdAt) &&
+             isValidServerTimestamp(data.updatedAt);
+    }
+
+    function isValidSharedNote(data, userId) {
+      return isBoundedString(data.userId, 1, 128) &&
+             data.userId == userId &&
+             isBoundedString(data.mediaFingerprint, 8, 128) &&
+             isBoundedString(data.mediaTitle, 1, 200) &&
+             data.timestampMs is int && data.timestampMs >= 0 && data.timestampMs <= 86400000 &&
+             isBoundedString(data.title, 1, 120) &&
+             isBoundedString(data.content, 1, 2000) &&
+             isValidStringList(data.tags, 10) &&
+             isValidId(data.sourceDeviceId) &&
+             isValidServerTimestamp(data.createdAt) &&
+             isValidServerTimestamp(data.updatedAt);
+    }
+
+    function isValidSyncConflict(data, userId) {
+      return isBoundedString(data.userId, 1, 128) &&
+             data.userId == userId &&
+             (data.entityType == 'PLAYBACK' || data.entityType == 'PLAYLIST' || data.entityType == 'BOOKMARK' || data.entityType == 'NOTE') &&
+             isBoundedString(data.entityKey, 1, 128) &&
+             isBoundedString(data.mediaTitle, 1, 200) &&
+             isBoundedString(data.localSummary, 1, 300) &&
+             isBoundedString(data.remoteSummary, 1, 300) &&
+             data.localPositionMs is int && data.localPositionMs >= 0 && data.localPositionMs <= 86400000 &&
+             data.remotePositionMs is int && data.remotePositionMs >= 0 && data.remotePositionMs <= 86400000 &&
+             (data.status == 'OPEN' || data.status == 'RESOLVED_LOCAL' || data.status == 'RESOLVED_REMOTE' || data.status == 'MERGED') &&
+             isValidId(data.sourceDeviceId) &&
+             isValidServerTimestamp(data.createdAt) &&
+             isValidServerTimestamp(data.updatedAt);
+    }
+
+    function isValidContinuityPrefs(data, userId) {
+      return isBoundedString(data.userId, 1, 128) &&
+             data.userId == userId &&
+             data.syncPositions is bool &&
+             data.syncPlaylists is bool &&
+             data.syncBookmarks is bool &&
+             data.syncNotes is bool &&
+             data.syncPreferences is bool &&
+             (data.conflictPolicy == 'ASK_USER' || data.conflictPolicy == 'KEEP_LATEST' || data.conflictPolicy == 'PREFER_LOCAL' || data.conflictPolicy == 'PREFER_CLOUD') &&
+             data.wifiOnly is bool &&
+             isBoundedString(data.preferredAudioLang, 0, 32) &&
+             isBoundedString(data.preferredSubtitleLang, 0, 32) &&
+             data.defaultPlaybackSpeed is number && data.defaultPlaybackSpeed >= 0.25 && data.defaultPlaybackSpeed <= 3.0 &&
+             isValidServerTimestamp(data.createdAt) &&
+             isValidServerTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /devices/{deviceId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(deviceId);
+        allow create: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         incoming().keys().hasAll(['userId', 'deviceName', 'platform', 'appVersion', 'capabilities', 'status', 'lastSeenAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'deviceName', 'platform', 'appVersion', 'capabilities', 'status', 'lastSeenAt', 'createdAt', 'updatedAt']) &&
+                         isValidDevice(incoming(), userId) &&
+                         isExactServerTimestamp(incoming().createdAt) &&
+                         isExactServerTimestamp(incoming().updatedAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         isValidDevice(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().platform == existing().platform &&
+                         incoming().createdAt == existing().createdAt &&
+                         isExactServerTimestamp(incoming().updatedAt) &&
+                         existing().status == 'ACTIVE' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['deviceName', 'appVersion', 'capabilities', 'status', 'lastSeenAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(deviceId);
+      }
+
+      match /playbackSync/{mediaFingerprint} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(mediaFingerprint);
+        allow create: if isOwner(userId) &&
+                         isValidId(mediaFingerprint) &&
+                         incoming().keys().hasAll(['userId', 'mediaFingerprint', 'title', 'artist', 'album', 'mediaType', 'durationMs', 'positionMs', 'completed', 'sourceDeviceId', 'sourceDeviceName', 'syncVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'mediaFingerprint', 'title', 'artist', 'album', 'mediaType', 'durationMs', 'positionMs', 'completed', 'sourceDeviceId', 'sourceDeviceName', 'syncVersion', 'createdAt', 'updatedAt']) &&
+                         isValidPlaybackSync(incoming(), userId, mediaFingerprint) &&
+                         isExactServerTimestamp(incoming().createdAt) &&
+                         isExactServerTimestamp(incoming().updatedAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(mediaFingerprint) &&
+                         isValidPlaybackSync(incoming(), userId, mediaFingerprint) &&
+                         incoming().userId == existing().userId &&
+                         incoming().mediaFingerprint == existing().mediaFingerprint &&
+                         incoming().createdAt == existing().createdAt &&
+                         isExactServerTimestamp(incoming().updatedAt) &&
+                         incoming().syncVersion > existing().syncVersion &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'album', 'mediaType', 'durationMs', 'positionMs', 'completed', 'sourceDeviceId', 'sourceDeviceName', 'syncVersion', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(mediaFingerprint);
+      }
+
+      match /sharedPlaylists/{playlistId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(playlistId);
+        allow create: if isOwner(userId) &&
+                         isValidId(playlistId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'description', 'itemFingerprints', 'sourceDeviceId', 'syncVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'description', 'itemFingerprints', 'sourceDeviceId', 'syncVersion', 'createdAt', 'updatedAt']) &&
+                         isValidSharedPlaylist(incoming(), userId) &&
+                         isExactServerTimestamp(incoming().createdAt) &&
+                         isExactServerTimestamp(incoming().updatedAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(playlistId) &&
+                         isValidSharedPlaylist(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isExactServerTimestamp(incoming().updatedAt) &&
+                         incoming().syncVersion > existing().syncVersion &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'itemFingerprints', 'sourceDeviceId', 'syncVersion', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(playlistId);
+      }
+
+      match /sharedBookmarks/{bookmarkId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(bookmarkId);
+        allow create: if isOwner(userId) &&
+                         isValidId(bookmarkId) &&
+                         incoming().keys().hasAll(['userId', 'mediaFingerprint', 'mediaTitle', 'timestampMs', 'title', 'notes', 'sourceDeviceId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'mediaFingerprint', 'mediaTitle', 'timestampMs', 'title', 'notes', 'sourceDeviceId', 'createdAt', 'updatedAt']) &&
+                         isValidSharedBookmark(incoming(), userId) &&
+                         isExactServerTimestamp(incoming().createdAt) &&
+                         isExactServerTimestamp(incoming().updatedAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(bookmarkId) &&
+                         isValidSharedBookmark(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isExactServerTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['mediaFingerprint', 'mediaTitle', 'timestampMs', 'title', 'notes', 'sourceDeviceId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(bookmarkId);
+      }
+
+      match /sharedNotes/{noteId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'mediaFingerprint', 'mediaTitle', 'timestampMs', 'title', 'content', 'tags', 'sourceDeviceId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'mediaFingerprint', 'mediaTitle', 'timestampMs', 'title', 'content', 'tags', 'sourceDeviceId', 'createdAt', 'updatedAt']) &&
+                         isValidSharedNote(incoming(), userId) &&
+                         isExactServerTimestamp(incoming().createdAt) &&
+                         isExactServerTimestamp(incoming().updatedAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidSharedNote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isExactServerTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['mediaFingerprint', 'mediaTitle', 'timestampMs', 'title', 'content', 'tags', 'sourceDeviceId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /syncConflicts/{conflictId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(conflictId);
+        allow create: if isOwner(userId) &&
+                         isValidId(conflictId) &&
+                         incoming().keys().hasAll(['userId', 'entityType', 'entityKey', 'mediaTitle', 'localSummary', 'remoteSummary', 'localPositionMs', 'remotePositionMs', 'status', 'sourceDeviceId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'entityType', 'entityKey', 'mediaTitle', 'localSummary', 'remoteSummary', 'localPositionMs', 'remotePositionMs', 'status', 'sourceDeviceId', 'createdAt', 'updatedAt']) &&
+                         isValidSyncConflict(incoming(), userId) &&
+                         isExactServerTimestamp(incoming().createdAt) &&
+                         isExactServerTimestamp(incoming().updatedAt);
+        allow update: if isOwner(userId) &&
+                         isValidId(conflictId) &&
+                         isValidSyncConflict(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isExactServerTimestamp(incoming().updatedAt) &&
+                         existing().status == 'OPEN' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(conflictId);
+      }
+
+      match /continuityPrefs/{prefDocId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && prefDocId == 'config';
+        allow create: if isOwner(userId) &&
+                         prefDocId == 'config' &&
+                         incoming().keys().hasAll(['userId', 'syncPositions', 'syncPlaylists', 'syncBookmarks', 'syncNotes', 'syncPreferences', 'conflictPolicy', 'wifiOnly', 'preferredAudioLang', 'preferredSubtitleLang', 'defaultPlaybackSpeed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'syncPositions', 'syncPlaylists', 'syncBookmarks', 'syncNotes', 'syncPreferences', 'conflictPolicy', 'wifiOnly', 'preferredAudioLang', 'preferredSubtitleLang', 'defaultPlaybackSpeed', 'createdAt', 'updatedAt']) &&
+                         isValidContinuityPrefs(incoming(), userId) &&
+                         isExactServerTimestamp(incoming().createdAt) &&
+                         isExactServerTimestamp(incoming().updatedAt);
+        allow update: if isOwner(userId) &&
+                         prefDocId == 'config' &&
+                         isValidContinuityPrefs(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isExactServerTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['syncPositions', 'syncPlaylists', 'syncBookmarks', 'syncNotes', 'syncPreferences', 'conflictPolicy', 'wifiOnly', 'preferredAudioLang', 'preferredSubtitleLang', 'defaultPlaybackSpeed', 'updatedAt']);
+        allow delete: if isOwner(userId) && prefDocId == 'config';
+      }
+    }
+  }
+}

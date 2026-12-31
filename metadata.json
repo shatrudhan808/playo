@@ -1,0 +1,6 @@
+{
+  "name": "Playo",
+  "description": "Playo — Sleek obsidian & acid-lime Android audio and video player powered by Media3, MediaStore, Room, and Jetpack Compose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

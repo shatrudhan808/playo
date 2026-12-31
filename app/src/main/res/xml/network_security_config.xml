@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- System certificate trust only; LAN HTTP endpoints for DLNA/Cast & user-confirmed HTTP streams
+         are explicitly validated at the application layer by NetworkStreamValidator & LAN address guards. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
